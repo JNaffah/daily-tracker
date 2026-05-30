@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resultado — DailyTracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Helvetica+Neue:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #050810;
+      --bg2:        #080c18;
+      --surface:    #0d1120;
+      --surface2:   #111828;
+      --border:     #1e2a40;
+      --border2:    #243048;
+      --text:       #e8edf5;
+      --muted:      #6b7a99;
+      --accent:     #00c2ff;
+      --accent2:    #7b2fff;
+      --accent3:    #00ff94;
+      --positive:   #00c87a;
+      --negative:   #ff3d5a;
+      --neutral:    #f0a500;
+      --pos-bg:     rgba(0,200,122,0.07);
+      --neg-bg:     rgba(255,61,90,0.07);
+      --neu-bg:     rgba(240,165,0,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-top: 64px;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 64px;
+      background: rgba(5,8,16,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+    }
+
+    .nav-logo-mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 900; color: #fff;
+    }
+
+    .nav-logo-text {
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--text);
+    }
+
+    .nav-logo-text span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff !important;
+      padding: .5rem 1.3rem !important;
+      border-radius: 4px;
+      font-weight: 600 !important;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header-left .label-system {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .3rem;
+    }
+
+    .page-header-left h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    a.back-link {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: .45rem 1rem;
+      border-radius: 4px;
+      transition: color .15s, border-color .15s;
+    }
+
+    a.back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── RESULT BLOCK ── */
+    .result-block {
+      border: 1px solid var(--border2);
+      background: linear-gradient(135deg, rgba(0,194,255,0.05), rgba(123,47,255,0.05));
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .result-tag {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+
+    .result-tag.cumple    { color: var(--positive); }
+    .result-tag.no-cumple { color: var(--negative); }
+
+    .result-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -.025em;
+      line-height: 1.2;
+    }
+
+    .result-title.cumple    { color: var(--positive); }
+    .result-title.no-cumple { color: var(--negative); }
+
+    .prob-pill { text-align: center; min-width: 100px; }
+
+    .prob-num {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -.05em;
+      line-height: 1;
+    }
+
+    .prob-num.cumple    { color: var(--positive); }
+    .prob-num.no-cumple { color: var(--negative); }
+
+    .prob-sub {
+      font-size: .62rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: .3rem;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    /* ── PERCENTILES ── */
+    .pct-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: .5rem;
+    }
+
+    .pct-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1rem 1.1rem;
+      border-radius: 6px;
+      transition: border-color .2s;
+    }
+
+    .pct-card:hover { border-color: var(--border2); }
+
+    .pct-label {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+
+    .pct-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .pct-bar-bg {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: .6rem;
+      overflow: hidden;
+    }
+
+    .pct-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    /* ── DASHBOARD ── */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: .5rem;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      overflow: hidden;
+    }
+
+    .chart-card.full { grid-column: 1 / -1; }
+    .chart-card img { width: 100%; height: auto; display: block; border-radius: 3px; }
+
+    /* ── FEEDBACK ── */
+    .feedback-list {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      margin-bottom: .5rem;
+    }
+
+    .feedback-item {
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: .75rem;
+      align-items: start;
+    }
+
+    .feedback-item.positivo { border-left: 3px solid var(--positive); background: var(--pos-bg); }
+    .feedback-item.negativo { border-left: 3px solid var(--negative); background: var(--neg-bg); }
+    .feedback-item.neutral  { border-left: 3px solid var(--neutral);  background: var(--neu-bg); }
+
+    .feedback-campo {
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding-top: .1rem;
+    }
+
+    .feedback-item.positivo .feedback-campo { color: var(--positive); }
+    .feedback-item.negativo .feedback-campo { color: var(--negative); }
+    .feedback-item.neutral  .feedback-campo { color: var(--neutral); }
+
+    .feedback-msg {
+      font-size: .8rem;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    /* ── DATA TABLE ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+      margin-bottom: .5rem;
+    }
+
+    .data-table td {
+      padding: .65rem 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table td:first-child { color: var(--muted); width: 55%; font-weight: 300; }
+    .data-table td:last-child { font-size: .75rem; font-weight: 600; color: var(--accent); }
+
+    /* ── EXPORT FORM ── */
+    .export-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-top: .5rem;
+    }
+
+    .export-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .export-input-wrap { flex: 1; }
+
+    .export-input-wrap label {
+      display: block;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      margin-bottom: .4rem;
+      color: var(--text);
+    }
+
+    .export-input-wrap input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      font-size: .82rem;
+      padding: .65rem .9rem;
+      border-radius: 4px;
+      transition: border-color .15s;
+    }
+
+    .export-input-wrap input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .export-input-wrap input::placeholder { color: var(--muted); }
+
+    .btn-export {
+      font-family: 'Montserrat', sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      padding: .7rem 1.5rem;
+      cursor: pointer;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: opacity .15s, transform .15s;
+    }
+
+    .btn-export:hover { opacity: .85; transform: translateY(-1px); }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      .container { padding: 2rem 1rem 4rem; }
+      .dashboard { grid-template-columns: 1fr; }
+      .chart-card.full { grid-column: 1; }
+      .pct-strip { grid-template-columns: 1fr; }
+      .result-block { grid-template-columns: 1fr; }
+      .feedback-item { grid-template-columns: 1fr; gap: .3rem; }
+      .export-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-mark">DT</div>
+    <span class="nav-logo-text">Daily<span>Tracker</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/#problema">Problema</a></li>
+    <li><a href="/#como-funciona">Cómo funciona</a></li>
+    <li><a href="/#modelo-ia">Modelo IA</a></li>
+    <li><a href="/#modelo" class="nav-cta">Nueva evaluación</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <p class="label-system">DailyTracker — Resultado de evaluación</p>
+      <h1>Dashboard de predicción</h1>
+    </div>
+    <a class="back-link" href="/">← Nueva evaluación</a>
+  </div>
+
+  <!-- Resultado principal -->
+  <div class="result-block">
+    <div>
+      {% if cumple %}
+        <p class="result-tag cumple">Predicción: cumple</p>
+        <p class="result-title cumple">El empleado cumple con el daily</p>
+      {% else %}
+        <p class="result-tag no-cumple">Predicción: no cumple</p>
+        <p class="result-title no-cumple">El empleado no cumple con el daily</p>
+      {% endif %}
+    </div>
+    <div class="prob-pill">
+      <p class="prob-num {% if cumple %}cumple{% else %}no-cumple{% endif %}">{{ probabilidad }}%</p>
+      <p class="prob-sub">prob. cumplimiento</p>
+    </div>
+  </div>
+
+  <!-- Percentiles -->
+  <p class="section-label">Posición percentil</p>
+  <div class="pct-strip">
+    {% set campos_pct = [
+      ("horas_desarrollo",   "Horas de desarrollo"),
+      ("tareas_completadas", "Tareas completadas"),
+      ("bugs_resueltos",     "Bugs resueltos")
+    ] %}
+    {% for key, label in campos_pct %}
+    <div class="pct-card">
+      <p class="pct-label">{{ label }}</p>
+      <p class="pct-value">{{ percentiles[key] | int }}°</p>
+      <div class="pct-bar-bg">
+        <div class="pct-bar-fill" style="width: {{ percentiles[key] | int }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Dashboard -->
+  <p class="section-label">Dashboard</p>
+  <div class="dashboard">
+    <div class="chart-card full">
+      <img src="data:image/png;base64,{{ graficos.percentiles }}" alt="Gráfico de percentiles" />
+    </div>
+    <div class="chart-card">
+      <img src="data:image/png;base64,{{ graficos.barras }}" alt="Gráfico de barras" />
+    </div>
+    <div class="chart-card">
+      <img src="data:image/png;base64,{{ graficos.radar }}" alt="Gráfico radar" />
+    </div>
+    <div class="chart-card full">
+      <img src="data:image/png;base64,{{ graficos.torta }}" alt="Gráficos de torta" />
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <p class="section-label">Análisis por variable</p>
+  <div class="feedback-list">
+    {% for item in feedback %}
+    <div class="feedback-item {{ item.nivel }}">
+      <p class="feedback-campo">{{ item.campo }}</p>
+      <p class="feedback-msg">{{ item.mensaje }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Datos evaluados -->
+  <p class="section-label">Datos evaluados</p>
+  <table class="data-table">
+    <tr><td>Horas de desarrollo</td><td>{{ datos.horas_desarrollo }}</td></tr>
+    <tr><td>Tareas completadas</td><td>{{ datos.tareas_completadas }}</td></tr>
+    <tr><td>Bugs resueltos</td><td>{{ datos.bugs_resueltos }}</td></tr>
+    <tr><td>Interacciones con el equipo</td><td>{{ datos.interacciones_equipo }}</td></tr>
+    <tr><td>Calidad de commits</td><td>{{ datos.calidad_commits }}</td></tr>
+  </table>
+
+  <!-- Export PDF -->
+  <p class="section-label">Exportar dashboard</p>
+  <div class="export-panel">
+    <form action="/descargar_pdf" method="POST">
+      <input type="hidden" name="horas_desarrollo" value="{{ datos.horas_desarrollo }}">
+      <input type="hidden" name="tareas_completadas" value="{{ datos.tareas_completadas }}">
+      <input type="hidden" name="bugs_resueltos" value="{{ datos.bugs_resueltos }}">
+      <input type="hidden" name="interacciones_equipo" value="{{ datos.interacciones_equipo }}">
+      <input type="hidden" name="calidad_commits" value="{{ datos.calidad_commits }}">
+
+      <div class="export-row">
+        <div class="export-input-wrap">
+          <label for="nombre_pdf">Nombre del archivo PDF</label>
+          <input type="text" id="nombre_pdf" name="nombre_pdf" placeholder="dashboard_daily" />
+        </div>
+        <button type="submit" class="btn-export">↓ Descargar PDF</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+</body>
+</html>

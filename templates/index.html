@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyTracker — AI-Powered Daily Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Helvetica+Neue:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #050810;
+      --bg2:        #080c18;
+      --surface:    #0d1120;
+      --surface2:   #111828;
+      --border:     #1e2a40;
+      --border2:    #243048;
+      --text:       #e8edf5;
+      --muted:      #6b7a99;
+      --accent:     #00c2ff;
+      --accent2:    #7b2fff;
+      --accent3:    #00ff94;
+      --danger:     #ff3d5a;
+      --glow:       rgba(0,194,255,0.18);
+      --glow2:      rgba(123,47,255,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 64px;
+      background: rgba(5,8,16,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+    }
+
+    .nav-logo-mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 900; color: #fff;
+      letter-spacing: -.03em;
+    }
+
+    .nav-logo-text {
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--text);
+    }
+
+    .nav-logo-text span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff !important;
+      padding: .5rem 1.3rem !important;
+      border-radius: 4px;
+      font-weight: 600 !important;
+    }
+
+    .nav-cta:hover { opacity: .85; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 8rem 2rem 4rem;
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,194,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,194,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+    }
+
+    .hero-orb1 {
+      position: absolute;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,194,255,0.12) 0%, transparent 70%);
+      top: -200px; right: -150px;
+      pointer-events: none;
+    }
+
+    .hero-orb2 {
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123,47,255,0.1) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      padding: .35rem 1rem;
+      border-radius: 100px;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent3);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.7); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -.04em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 .line-accent {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      text-decoration: none;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .9rem 2rem;
+      border-radius: 4px;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      border: 1px solid var(--border2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .9rem 2rem;
+      border-radius: 4px;
+      transition: border-color .2s, background .2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); background: rgba(0,194,255,0.05); }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2rem 0;
+      overflow: hidden;
+    }
+
+    .stats-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .stat-item {
+      padding: 0 2rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: .3rem;
+    }
+
+    .stat-label {
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 6rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .8rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      font-size: .95rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    /* ── PROBLEM SECTION ── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+
+    .problem-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .problem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: border-color .2s;
+    }
+
+    .problem-card:hover { border-color: var(--danger); }
+
+    .problem-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,61,90,0.12);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .problem-card h4 {
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      margin-bottom: .3rem;
+    }
+
+    .problem-card p {
+      font-size: .78rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .solution-panel {
+      background: linear-gradient(135deg, rgba(0,194,255,0.06), rgba(123,47,255,0.06));
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 2rem;
+    }
+
+    .solution-panel h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--accent3);
+    }
+
+    .solution-points {
+      display: flex;
+      flex-direction: column;
+      gap: .9rem;
+    }
+
+    .solution-point {
+      display: flex;
+      gap: .8rem;
+      align-items: flex-start;
+    }
+
+    .solution-bullet {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .6rem;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+
+    .solution-point p {
+      font-size: .82rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .solution-point strong { color: var(--text); font-weight: 600; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .how-section > section { max-width: 1100px; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .step-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.75rem 1.4rem;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .step-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+    .step-num {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -.06em;
+      color: var(--border2);
+      line-height: 1;
+      margin-bottom: .8rem;
+    }
+
+    .step-card h4 {
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      margin-bottom: .5rem;
+      color: var(--text);
+    }
+
+    .step-card p {
+      font-size: .78rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .step-icon-badge {
+      position: absolute;
+      top: 1.4rem; right: 1.4rem;
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem;
+    }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.75rem;
+      transition: border-color .2s;
+    }
+
+    .feature-card:hover { border-color: var(--accent2); }
+
+    .feature-card.highlight {
+      background: linear-gradient(135deg, rgba(0,194,255,0.06), rgba(123,47,255,0.06));
+      border-color: var(--border2);
+    }
+
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .feature-icon.blue { background: rgba(0,194,255,0.12); }
+    .feature-icon.purple { background: rgba(123,47,255,0.12); }
+    .feature-icon.green { background: rgba(0,255,148,0.10); }
+
+    .feature-card h4 {
+      font-size: .9rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+      letter-spacing: .01em;
+    }
+
+    .feature-card p {
+      font-size: .8rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── MODEL SECTION ── */
+    .model-section {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+
+    .model-info h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .model-info p {
+      font-size: .82rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem;
+      font-family: 'Courier New', monospace;
+      font-size: .72rem;
+      color: var(--accent3);
+      line-height: 1.7;
+      margin-top: 1rem;
+    }
+
+    .code-block .comment { color: var(--muted); }
+    .code-block .keyword { color: var(--accent2); }
+    .code-block .string { color: var(--accent); }
+
+    .variables-grid {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+
+    .variable-row {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1.5fr;
+      gap: .8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: .8rem 1rem;
+      font-size: .75rem;
+      align-items: center;
+    }
+
+    .variable-row.header {
+      background: transparent;
+      border-color: transparent;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .variable-name { font-weight: 600; }
+    .variable-type {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+    .variable-range { color: var(--muted); }
+
+    /* ── FORM SECTION ── */
+    #modelo {
+      padding-top: 5rem;
+    }
+
+    .form-wrapper {
+      max-width: 560px;
+      margin: 3rem auto 0;
+    }
+
+    .form-header {
+      background: linear-gradient(135deg, rgba(0,194,255,0.07), rgba(123,47,255,0.07));
+      border: 1px solid var(--border2);
+      border-radius: 10px 10px 0 0;
+      padding: 1.5rem 2rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+
+    .form-header-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent3);
+      animation: pulse 2s infinite;
+    }
+
+    .form-header h3 {
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    .form-header p {
+      font-size: .72rem;
+      font-weight: 300;
+      color: var(--muted);
+      margin-top: .15rem;
+    }
+
+    .form-body {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 2rem;
+    }
+
+    .section-label {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      margin-top: 1.8rem;
+    }
+
+    .section-label:first-child { margin-top: 0; }
+
+    .field {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      margin-bottom: .4rem;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: .68rem;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: .7rem .9rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: .82rem;
+      font-weight: 400;
+      color: var(--text);
+      border-radius: 4px;
+      appearance: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,194,255,0.1);
+    }
+
+    input[type="number"]::placeholder { color: var(--muted); }
+
+    .select-wrap { position: relative; }
+
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: .9rem; top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--muted);
+      pointer-events: none;
+    }
+
+    select option { background: #0d1120; }
+
+    .form-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .submit-row {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    button[type="submit"] {
+      font-family: 'Montserrat', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      padding: .8rem 1.8rem;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: opacity .15s, transform .15s;
+    }
+
+    button[type="submit"]:hover { opacity: .85; transform: translateY(-1px); }
+
+    .submit-note {
+      font-size: .7rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      text-align: center;
+      padding: 6rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0,194,255,0.07), transparent);
+      pointer-events: none;
+    }
+
+    .cta-inner { position: relative; z-index: 1; }
+
+    .cta-section h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      font-size: .95rem;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .footer-logo {
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .footer-logo span { color: var(--accent); }
+
+    .footer-text {
+      font-size: .72rem;
+      font-weight: 300;
+      color: var(--muted);
+    }
+
+    .footer-badge {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent3);
+      border: 1px solid rgba(0,255,148,0.25);
+      padding: .25rem .7rem;
+      border-radius: 100px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      .problem-grid, .model-grid, .steps-grid, .features-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat-item:nth-child(even) { border-right: none; }
+      .footer-inner { flex-direction: column; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-mark">DT</div>
+    <span class="nav-logo-text">Daily<span>Tracker</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#como-funciona">Cómo funciona</a></li>
+    <li><a href="#modelo-ia">Modelo IA</a></li>
+    <li><a href="#modelo" class="nav-cta">Evaluar empleado</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Powered by Predictive AI · v1.0
+    </div>
+    <h1>
+      Inteligencia<br>
+      <span class="line-accent">predictiva para</span><br>
+      tus dailys
+    </h1>
+    <p class="hero-sub">
+      DailyTracker analiza el rendimiento de tus empleados con un modelo de regresión logística entrenado sobre los perfiles más eficaces de tu equipo. Predice en segundos si un empleado cumple los criterios del daily, con retroalimentación accionable por variable.
+    </p>
+    <div class="hero-actions">
+      <a href="#modelo" class="btn-primary">
+        ↗ Probar el modelo
+      </a>
+      <a href="#como-funciona" class="btn-secondary">
+        Ver cómo funciona
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── STATS ── -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-num">100</div>
+      <div class="stat-label">Empleados en dataset</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Features del modelo</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">~95%</div>
+      <div class="stat-label">Precisión en test set</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">&lt;1s</div>
+      <div class="stat-label">Tiempo de inferencia</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROBLEM SECTION ── -->
+<section id="problema">
+  <p class="section-tag">El problema</p>
+  <h2 class="section-title">Los dailys manuales<br>tienen un coste oculto</h2>
+  <p class="section-sub">Las reuniones de seguimiento diario consumen tiempo de gestión, son propensas a sesgos subjetivos y rara vez generan datos accionables a largo plazo.</p>
+
+  <div class="problem-grid">
+    <div class="problem-card-list">
+      <div class="problem-card">
+        <div class="problem-icon">⏱</div>
+        <div>
+          <h4>Tiempo de gestión fragmentado</h4>
+          <p>Los managers invierten hasta 30 minutos diarios en check-ins que no generan trazabilidad estructurada del desempeño.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📊</div>
+        <div>
+          <h4>Decisiones sin datos</h4>
+          <p>La evaluación subjetiva ignora métricas cuantitativas como horas de desarrollo, bugs cerrados o calidad de commits.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🔁</div>
+        <div>
+          <h4>Sin feedback estructurado</h4>
+          <p>El empleado no recibe una señal clara de qué variable está por debajo del umbral esperado ni cómo corregirla.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📉</div>
+        <div>
+          <h4>Deuda técnica invisible</h4>
+          <p>Sin trazabilidad por sprint, los patrones de bajo rendimiento se acumulan antes de ser detectados por el equipo.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="solution-panel">
+      <h3>✦ La solución DailyTracker</h3>
+      <div class="solution-points">
+        <div class="solution-point">
+          <div class="solution-bullet">1</div>
+          <p><strong>Evaluación en tiempo real.</strong> Introduce las métricas del empleado y obtén una predicción de cumplimiento en menos de un segundo.</p>
+        </div>
+        <div class="solution-point">
+          <div class="solution-bullet">2</div>
+          <p><strong>Modelo entrenado en perfiles top.</strong> El algoritmo aprende de los empleados más eficaces para establecer los umbrales de referencia.</p>
+        </div>
+        <div class="solution-point">
+          <div class="solution-bullet">3</div>
+          <p><strong>Feedback variable por variable.</strong> Cada dimensión —horas, tareas, bugs, interacciones, commits— recibe una valoración y recomendación independiente.</p>
+        </div>
+        <div class="solution-point">
+          <div class="solution-bullet">4</div>
+          <p><strong>Dashboard exportable.</strong> Genera un PDF con gráficos de percentil, radar y distribución para llevar al 1:1 o al sprint review.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<div class="how-section" id="como-funciona">
+  <section>
+    <p class="section-tag">Flujo del sistema</p>
+    <h2 class="section-title">Cómo funciona</h2>
+    <p class="section-sub">De la entrada de datos a la predicción y retroalimentación accionable en cuatro pasos.</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon-badge">📥</div>
+        <h4>Ingesta de métricas</h4>
+        <p>El evaluador introduce horas de desarrollo, tareas completadas, bugs resueltos, nivel de interacción y calidad de commits a través del formulario.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon-badge">⚙️</div>
+        <h4>Preprocesamiento</h4>
+        <p>Las variables categóricas se codifican con LabelEncoder. Las numéricas se escalan con StandardScaler para normalizar las magnitudes antes de la inferencia.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon-badge">🧠</div>
+        <h4>Inferencia del modelo</h4>
+        <p>La regresión logística calcula P(cumple=1|X) mediante la función sigmoide. Retorna tanto la clase predicha como la probabilidad de cumplimiento.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon-badge">📊</div>
+        <h4>Dashboard y feedback</h4>
+        <p>Se generan cuatro gráficos (percentiles, barras, radar, torta), retroalimentación por variable y un PDF exportable con el resumen completo.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── FEATURES ── -->
+<section>
+  <p class="section-tag">Capacidades</p>
+  <h2 class="section-title">Todo lo que necesitas<br>para evaluar un daily</h2>
+
+  <div class="features-grid">
+    <div class="feature-card highlight">
+      <div class="feature-icon blue">🎯</div>
+      <h4>Predicción binaria con probabilidad</h4>
+      <p>El modelo no solo dice "cumple" o "no cumple": entrega la probabilidad exacta, dando contexto a decisiones de gestión en zona gris.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon purple">📐</div>
+      <h4>Posición percentil</h4>
+      <p>Cada variable numérica se posiciona dentro del dataset de referencia, mostrando el desempeño relativo frente al conjunto de empleados.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon green">🔬</div>
+      <h4>Análisis por variable</h4>
+      <p>Feedback independiente para cada dimensión con clasificación positivo / neutral / negativo y recomendación específica orientada a ingeniería.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon blue">📡</div>
+      <h4>Gráfico radar normalizado</h4>
+      <p>Visualización del perfil del empleado frente al promedio del dataset en todas las dimensiones del modelo, en formato radar.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon purple">📄</div>
+      <h4>Exportación a PDF</h4>
+      <p>Genera un dashboard en PDF con todos los gráficos y datos evaluados, listo para presentar en revisiones de sprint o 1:1s con el equipo.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon green">⚡</div>
+      <h4>Inferencia instantánea</h4>
+      <p>El modelo se entrena al arrancar la aplicación. Cada predicción se ejecuta en milisegundos sobre el servidor Flask sin latencia perceptible.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── MODEL ── -->
+<div class="model-section" id="modelo-ia">
+  <section>
+    <p class="section-tag">Modelo de Machine Learning</p>
+    <h2 class="section-title">Regresión logística<br>sobre perfiles de desempeño</h2>
+
+    <div class="model-grid">
+      <div class="model-info">
+        <h3>Arquitectura del modelo</h3>
+        <p>El núcleo predictivo es una <strong style="color:var(--text)">Regresión Logística</strong> (sklearn.linear_model.LogisticRegression) con regularización L2 estándar (C=1.0). La función sigmoide transforma la combinación lineal de features en una probabilidad de cumplimiento entre 0 y 1.</p>
+        <p>El dataset sintético de 100 empleados se divide 70/30 para entrenamiento y evaluación, con random_state=42. Las variables numéricas se normalizan con StandardScaler y las categóricas con LabelEncoder.</p>
+
+        <div class="code-block">
+          <span class="comment"># Regla de etiquetado del dataset</span><br>
+          cumple_daily = (<br>
+          &nbsp;&nbsp;(horas_desarrollo &gt; 6) &amp;<br>
+          &nbsp;&nbsp;(tareas_completadas &gt; 4) &amp;<br>
+          &nbsp;&nbsp;(bugs_resueltos &gt; 3)<br>
+          ).astype(int)<br><br>
+          <span class="comment"># Pipeline de inferencia</span><br>
+          <span class="keyword">P</span>(cumple=1|X) = σ(β₀ + β₁x₁ + ... + βₙxₙ)
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:.82rem;font-weight:700;letter-spacing:.05em;color:var(--accent);margin-bottom:1rem;">Features del modelo</h3>
+        <div class="variables-grid">
+          <div class="variable-row header">
+            <span>Variable</span>
+            <span>Tipo</span>
+            <span>Rango / Valores</span>
+          </div>
+          <div class="variable-row">
+            <span class="variable-name">horas_desarrollo</span>
+            <span class="variable-type">Numérico</span>
+            <span class="variable-range">2 – 10 hrs</span>
+          </div>
+          <div class="variable-row">
+            <span class="variable-name">tareas_completadas</span>
+            <span class="variable-type">Numérico</span>
+            <span class="variable-range">1 – 8 tareas</span>
+          </div>
+          <div class="variable-row">
+            <span class="variable-name">bugs_resueltos</span>
+            <span class="variable-type">Numérico</span>
+            <span class="variable-range">0 – 6 bugs</span>
+          </div>
+          <div class="variable-row">
+            <span class="variable-name">interacciones_equipo</span>
+            <span class="variable-type">Categórico</span>
+            <span class="variable-range">bajas / medias / altas</span>
+          </div>
+          <div class="variable-row">
+            <span class="variable-name">calidad_commits</span>
+            <span class="variable-type">Categórico</span>
+            <span class="variable-range">deficiente / aceptable / excelente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── FORM ── -->
+<section id="modelo">
+  <p class="section-tag">Evaluación en tiempo real</p>
+  <h2 class="section-title" style="text-align:center;">Evaluar empleado</h2>
+  <p class="section-sub" style="text-align:center;margin:0 auto;">Introduce las métricas del período. El modelo estimará si el empleado cumple los criterios del daily con retroalimentación detallada.</p>
+
+  <div class="form-wrapper">
+    <div class="form-header">
+      <div>
+        <div class="form-header-dot"></div>
+      </div>
+      <div>
+        <h3>Daily Predictor — Motor de evaluación</h3>
+        <p>Regresión logística · 5 features · Inferencia &lt;1 segundo</p>
+      </div>
+    </div>
+
+    <form class="form-body" action="/predecir" method="POST">
+
+      <p class="section-label">Métricas cuantitativas</p>
+
+      <div class="field">
+        <label for="horas_desarrollo">Horas de desarrollo</label>
+        <p class="field-hint">Horas dedicadas al desarrollo durante el período (rango esperado: 2 – 10)</p>
+        <input type="number" id="horas_desarrollo" name="horas_desarrollo"
+               min="0" max="24" step="0.5" placeholder="ej. 7.5" required />
+      </div>
+
+      <div class="field">
+        <label for="tareas_completadas">Tareas completadas</label>
+        <p class="field-hint">Número de tareas cerradas en el sprint actual (rango esperado: 1 – 8)</p>
+        <input type="number" id="tareas_completadas" name="tareas_completadas"
+               min="0" max="50" step="1" placeholder="ej. 5" required />
+      </div>
+
+      <div class="field">
+        <label for="bugs_resueltos">Bugs resueltos</label>
+        <p class="field-hint">Incidencias corregidas y cerradas en el período (rango esperado: 0 – 6)</p>
+        <input type="number" id="bugs_resueltos" name="bugs_resueltos"
+               min="0" max="100" step="1" placeholder="ej. 3" required />
+      </div>
+
+      <div class="form-divider"></div>
+      <p class="section-label">Métricas cualitativas</p>
+
+      <div class="field">
+        <label for="interacciones_equipo">Interacciones con el equipo</label>
+        <div class="select-wrap">
+          <select id="interacciones_equipo" name="interacciones_equipo" required>
+            <option value="" disabled selected>Selecciona un nivel</option>
+            <option value="bajas">Bajas</option>
+            <option value="medias">Medias</option>
+            <option value="altas">Altas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="calidad_commits">Calidad de los commits</label>
+        <div class="select-wrap">
+          <select id="calidad_commits" name="calidad_commits" required>
+            <option value="" disabled selected>Selecciona un nivel</option>
+            <option value="deficiente">Deficiente</option>
+            <option value="aceptable">Aceptable</option>
+            <option value="excelente">Excelente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit">↗ Ejecutar predicción</button>
+        <p class="submit-note">El resultado incluirá retroalimentación<br>detallada por cada variable y gráficos.</p>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<div class="cta-section">
+  <div class="cta-inner">
+    <p class="section-tag" style="margin-bottom:.6rem;">DailyTracker</p>
+    <h2>Reemplaza las reuniones<br><span style="background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">por datos accionables</span></h2>
+    <p>El modelo predictivo trabaja para ti. Evalúa, detecta y mejora en segundos.</p>
+    <a href="#modelo" class="btn-primary">Comenzar evaluación →</a>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Daily<span>Tracker</span></div>
+    <p class="footer-text">Motor predictivo de evaluación de dailys · Regresión Logística · Flask + scikit-learn</p>
+    <div class="footer-badge">AI-Powered v1.0</div>
+  </div>
+</footer>
+
+</body>
+</html>
